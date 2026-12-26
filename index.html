@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>qasec — security tests for a web app or API, from the command line</title>
-<meta name="description" content="qasec runs the OWASP-style security checks from the command line: secrets, code, dependencies, CVEs, routes, auth, rate limits and injection.">
+<title>qasec — offensive security testing from the command line</title>
+<meta name="description" content="qasec attacks your own web app or API the way a real attacker would — secrets, injection, auth, rate limits, exposed files — and tells you how to patch what it finds.">
 <style>
-  :root { --fg:#1b1f24; --muted:#636c76; --bg:#ffffff; --code:#f6f8fa; --line:#d0d7de; --accent:#0969da; }
+  :root { --fg:#1b1f24; --muted:#636c76; --bg:#ffffff; --card:#f6f8fa; --code:#f6f8fa; --line:#d0d7de; --accent:#0969da; --warn:#9a6700; --warnbg:#fff8c5; --warnline:#d4a72c; }
   @media (prefers-color-scheme: dark) {
-    :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --code:#161b22; --line:#30363d; --accent:#4493f8; }
+    :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --card:#161b22; --code:#161b22; --line:#30363d; --accent:#4493f8; --warn:#d29922; --warnbg:#2d2206; --warnline:#9e6a03; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
-         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:3rem 1.25rem 5rem; }
-  h1 { font-size:2.4rem; margin:0 0 .25rem; letter-spacing:-.02em; }
-  .tag { color:var(--muted); font-size:1.1rem; margin:0 0 2rem; }
-  h2 { font-size:1.25rem; margin:2.5rem 0 .75rem; }
+         font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  main { max-width:780px; margin:0 auto; padding:3.5rem 1.25rem 5rem; }
+  h1 { font-size:2.6rem; margin:0 0 .35rem; letter-spacing:-.02em; }
+  .tag { color:var(--muted); font-size:1.2rem; margin:0 0 2rem; }
+  h2 { font-size:1.3rem; margin:2.75rem 0 .75rem; letter-spacing:-.01em; }
   a { color:var(--accent); text-decoration:none; }
   a:hover { text-decoration:underline; }
-  p { color:var(--fg); }
   code { background:var(--code); padding:.15em .4em; border-radius:6px; font-size:.9em;
          font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   pre { background:var(--code); border:1px solid var(--line); border-radius:8px;
@@ -29,7 +28,17 @@
   th,td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--muted); font-weight:600; }
   td code { white-space:nowrap; }
-  .note { color:var(--muted); font-size:.9rem; }
+  .note { color:var(--muted); font-size:.92rem; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:.5rem 0; }
+  @media (max-width:560px){ .cols{ grid-template-columns:1fr; } }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+  @media (max-width:560px){ .cards{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem 1.1rem; }
+  .card h3 { margin:0 0 .35rem; font-size:1.02rem; }
+  .card p { margin:0; color:var(--muted); font-size:.92rem; }
+  .warn { background:var(--warnbg); border:1px solid var(--warnline); color:var(--warn);
+          border-radius:10px; padding:1rem 1.15rem; margin:2rem 0; }
+  .warn strong { color:var(--warn); }
   footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line);
            color:var(--muted); font-size:.9rem; }
 </style>
@@ -37,27 +46,60 @@
 <body>
 <main>
   <h1>qasec</h1>
-  <p class="tag">Security tests for a web app or API, from the command line.</p>
+  <p class="tag">Offensive security testing from the command line — attack your own app the way a real attacker would, then patch what it finds.</p>
 
-  <p>One command per check — secrets, code, dependencies, CVEs, routes, headers,
-  authentication, authorization, rate limits and injection. Each prints what it found and a
-  count by severity, and sets an exit code so it can gate CI. The same checks run inside the
-  Security Lab of the <a href="https://github.com/Artesian-Lab/alcatrace-ide">alcatrace</a> IDE,
-  which uses qasec as a library.</p>
+  <p>Most security tools only read your code. qasec also <em>acts</em>: it sends real requests
+  against a running app — injection payloads, forged tokens, request floods, probes for exposed
+  files — to show you the weaknesses an attacker would actually reach. Every check it runs maps
+  to a concrete fix, so the output isn't just a list of problems, it's a to-do list of patches.
+  The same engine powers the Security Lab inside the
+  <a href="https://github.com/Artesian-Lab/alcatrace-ide">alcatrace</a> IDE; qasec is that
+  engine as a standalone CLI.</p>
+
+  <h2>What we're building</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Think like the attacker</h3>
+      <p>qasec runs the offensive techniques — SQL and command injection, IDOR, auth bypass,
+      rate-limit testing, secret and exposed-file discovery — against a target you control.</p>
+    </div>
+    <div class="card">
+      <h3>Then ship the patch</h3>
+      <p>Each finding comes with how to fix it, and <code>qasec owasp</code> maps every API
+      Top-10 risk to the command that tests it and the defence that closes it.</p>
+    </div>
+    <div class="card">
+      <h3>One tool, two sides</h3>
+      <p>Folder checks read your code and dependencies offline; server checks probe a live
+      target. Run both, or just the one you need.</p>
+    </div>
+    <div class="card">
+      <h3>Built for CI</h3>
+      <p>Exit code 1 on a high or medium finding, 0 when clean, 2 when a check couldn't run —
+      so a pipeline fails the moment something regresses.</p>
+    </div>
+  </div>
+
+  <div class="warn">
+    <strong>Only test what you own or are allowed to test.</strong> The server commands send
+    real attack traffic. Pointing them at systems you don't have written permission to test is
+    likely illegal. qasec is for your own apps, authorized penetration tests, and lab targets.
+  </div>
 
   <h2>Install</h2>
   <p>With a <a href="https://rustup.rs">Rust toolchain</a>:</p>
   <pre><code>cargo install --git https://github.com/qasec/qasec</code></pre>
   <p class="note">Prebuilt binaries and a one-line installer are on the way.</p>
 
-  <h2>A first run</h2>
-  <p>Point it at a project folder, or at an app you run on your own machine:</p>
-  <pre><code>qasec all .                                  # every folder check at once
-qasec files     http://127.0.0.1:8000        # exposed .env, .git, backups
-qasec endpoints http://127.0.0.1:8000 /login # missing security headers
-qasec sqli "http://127.0.0.1:8000/search?q=1" --param q</code></pre>
-  <p class="note">The exit code is 1 if anything high or medium was found, 0 if not, and 2 if
-  the check could not run.</p>
+  <h2>Attack, then patch</h2>
+  <p>A typical run against an app on your own machine at <code>http://127.0.0.1:8000</code>:</p>
+  <pre><code>qasec all .                                  # scan the code, deps and CVEs
+qasec files     http://127.0.0.1:8000        # find exposed .env, .git, backups
+qasec sqli "http://127.0.0.1:8000/search?q=1" --param q
+qasec authz http://127.0.0.1:8000 --user-a "Authorization: Bearer A" --owned /api/users/1</code></pre>
+  <p class="note">Each finding prints what was sent, the evidence, and the fix — for example, an
+  exposed <code>.env</code> comes with "keep it out of the public folder or block it in the
+  server," and a reflected SQL error with how to parameterise the query.</p>
 
   <h2>On a project folder</h2>
   <p class="note">Nothing is sent anywhere, except <code>deps</code>, which asks OSV.</p>
@@ -83,11 +125,8 @@ qasec sqli "http://127.0.0.1:8000/search?q=1" --param q</code></pre>
     <tr><td><code>files &lt;BASE&gt;</code></td><td>Files a server shouldn't serve: <code>.env</code>, <code>.git</code>, backups, debug pages.</td></tr>
   </table>
   <p class="note"><code>qasec owasp</code> lists the OWASP API Top 10, each risk with the command
-  that tests for it. <code>qasec help &lt;command&gt;</code> shows a command's options in full.</p>
-
-  <h2>Only test what you may test</h2>
-  <p>The server commands send real requests, including attack payloads. Run them only against
-  systems you own or have permission to test.</p>
+  that tests for it and the defence that fixes it. <code>qasec help &lt;command&gt;</code> shows a
+  command's options in full.</p>
 
   <footer>
     <a href="https://github.com/qasec/qasec">Source on GitHub</a> ·
