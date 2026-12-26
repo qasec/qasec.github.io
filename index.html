@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qasec — security tests for a web app or API, from the command line</title>
+<meta name="description" content="qasec runs the OWASP-style security checks from the command line: secrets, code, dependencies, CVEs, routes, auth, rate limits and injection.">
+<style>
+  :root { --fg:#1b1f24; --muted:#636c76; --bg:#ffffff; --code:#f6f8fa; --line:#d0d7de; --accent:#0969da; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --code:#161b22; --line:#30363d; --accent:#4493f8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:3rem 1.25rem 5rem; }
+  h1 { font-size:2.4rem; margin:0 0 .25rem; letter-spacing:-.02em; }
+  .tag { color:var(--muted); font-size:1.1rem; margin:0 0 2rem; }
+  h2 { font-size:1.25rem; margin:2.5rem 0 .75rem; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  p { color:var(--fg); }
+  code { background:var(--code); padding:.15em .4em; border-radius:6px; font-size:.9em;
+         font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px;
+        padding:1rem 1.1rem; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:.5rem 0; }
+  th,td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td code { white-space:nowrap; }
+  .note { color:var(--muted); font-size:.9rem; }
+  footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>qasec</h1>
+  <p class="tag">Security tests for a web app or API, from the command line.</p>
+
+  <p>One command per check — secrets, code, dependencies, CVEs, routes, headers,
+  authentication, authorization, rate limits and injection. Each prints what it found and a
+  count by severity, and sets an exit code so it can gate CI. The same checks run inside the
+  Security Lab of the <a href="https://github.com/Artesian-Lab/alcatrace-ide">alcatrace</a> IDE,
+  which uses qasec as a library.</p>
+
+  <h2>Install</h2>
+  <p>With a <a href="https://rustup.rs">Rust toolchain</a>:</p>
+  <pre><code>cargo install --git https://github.com/qasec/qasec</code></pre>
+  <p class="note">Prebuilt binaries and a one-line installer are on the way.</p>
+
+  <h2>A first run</h2>
+  <p>Point it at a project folder, or at an app you run on your own machine:</p>
+  <pre><code>qasec all .                                  # every folder check at once
+qasec files     http://127.0.0.1:8000        # exposed .env, .git, backups
+qasec endpoints http://127.0.0.1:8000 /login # missing security headers
+qasec sqli "http://127.0.0.1:8000/search?q=1" --param q</code></pre>
+  <p class="note">The exit code is 1 if anything high or medium was found, 0 if not, and 2 if
+  the check could not run.</p>
+
+  <h2>On a project folder</h2>
+  <p class="note">Nothing is sent anywhere, except <code>deps</code>, which asks OSV.</p>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>secrets [DIR]</code></td><td>Keys, tokens and passwords in the files, and <code>.env</code> files git doesn't ignore.</td></tr>
+    <tr><td><code>code [DIR]</code></td><td>Code vulnerabilities: injection, unsafe settings, weak crypto.</td></tr>
+    <tr><td><code>deps [DIR]</code></td><td>Dependencies with known advisories, read from the lockfiles (asks OSV).</td></tr>
+    <tr><td><code>cves [DIR]</code></td><td>Widely exploited CVEs: is an affected version used?</td></tr>
+    <tr><td><code>all [DIR]</code></td><td>Runs the four checks above in one pass.</td></tr>
+  </table>
+
+  <h2>On a running server</h2>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>routes &lt;BASE&gt;</code></td><td>Finds a server's routes: API docs, sitemaps, links, scripts, common paths.</td></tr>
+    <tr><td><code>endpoints &lt;BASE&gt;</code></td><td>Security headers, CORS, cookies and leaked errors.</td></tr>
+    <tr><td><code>authn --protected &lt;URL&gt;</code></td><td>Signed-out access, forged tokens, JWT flaws, enumeration, lockout.</td></tr>
+    <tr><td><code>authz &lt;BASE&gt;</code></td><td>One user reading another's data (IDOR), admin pages, bypasses.</td></tr>
+    <tr><td><code>rate &lt;URL&gt;</code></td><td>Sends a burst and reports whether the server limits it.</td></tr>
+    <tr><td><code>sqli &lt;URL&gt;</code></td><td>SQL injection: quotes, conditions and time delays.</td></tr>
+    <tr><td><code>inject &lt;URL&gt;</code></td><td>Command, template, path traversal, SSRF and other injection.</td></tr>
+    <tr><td><code>files &lt;BASE&gt;</code></td><td>Files a server shouldn't serve: <code>.env</code>, <code>.git</code>, backups, debug pages.</td></tr>
+  </table>
+  <p class="note"><code>qasec owasp</code> lists the OWASP API Top 10, each risk with the command
+  that tests for it. <code>qasec help &lt;command&gt;</code> shows a command's options in full.</p>
+
+  <h2>Only test what you may test</h2>
+  <p>The server commands send real requests, including attack payloads. Run them only against
+  systems you own or have permission to test.</p>
+
+  <footer>
+    <a href="https://github.com/qasec/qasec">Source on GitHub</a> ·
+    Part of <a href="https://github.com/Artesian-Lab/alcatrace-ide">alcatrace</a>
+  </footer>
+</main>
+</body>
+</html>
