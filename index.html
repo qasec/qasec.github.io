@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qasec — offensive security testing from the command line</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
 <meta name="description" content="qasec attacks your own web app or API the way a real attacker would — secrets, injection, auth, rate limits, exposed files — and tells you how to patch what it finds.">
 <style>
   :root { --fg:#1b1f24; --muted:#636c76; --bg:#ffffff; --card:#f6f8fa; --code:#f6f8fa; --line:#d0d7de; --accent:#0969da; --warn:#9a6700; --warnbg:#fff8c5; --warnline:#d4a72c; }
@@ -15,6 +16,7 @@
          font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
   main { max-width:780px; margin:0 auto; padding:3.5rem 1.25rem 5rem; }
   h1 { font-size:2.6rem; margin:0 0 .35rem; letter-spacing:-.02em; }
+  .logo { margin:0 0 1rem; line-height:0; } .logo img { width:min(320px,80vw); height:auto; }
   .tag { color:var(--muted); font-size:1.2rem; margin:0 0 2rem; }
   h2 { font-size:1.3rem; margin:2.75rem 0 .75rem; letter-spacing:-.01em; }
   a { color:var(--accent); text-decoration:none; }
@@ -45,7 +47,7 @@
 </head>
 <body>
 <main>
-  <h1>qasec</h1>
+  <h1 class="logo"><img src="logo.svg" alt="qasec" width="320" height="80"></h1>
   <p class="tag">Offensive security testing from the command line — attack your own app the way a real attacker would, then patch what it finds.</p>
 
   <p>Most security tools only read your code. qasec also <em>acts</em>: it sends real requests

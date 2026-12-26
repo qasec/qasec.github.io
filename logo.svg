@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80" role="img" aria-label="qasec">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#132334"/>
+      <stop offset="1" stop-color="#0a1522"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="320" height="80" rx="16" fill="url(#bg)"/>
+  <!-- q-as-scanner mark: the bowl of the q is a magnifier lens with a target reticle -->
+  <g transform="translate(20,8)" fill="none" stroke-linecap="round">
+    <circle cx="26" cy="27" r="15" fill="#4493f8" fill-opacity="0.10"/>
+    <circle cx="26" cy="27" r="15" stroke="#4493f8" stroke-width="5"/>
+    <!-- reticle -->
+    <line x1="26" y1="18" x2="26" y2="23" stroke="#7cc0ff" stroke-width="2.5"/>
+    <line x1="26" y1="31" x2="26" y2="36" stroke="#7cc0ff" stroke-width="2.5"/>
+    <line x1="17" y1="27" x2="22" y2="27" stroke="#7cc0ff" stroke-width="2.5"/>
+    <line x1="30" y1="27" x2="35" y2="27" stroke="#7cc0ff" stroke-width="2.5"/>
+    <circle cx="26" cy="27" r="2.6" fill="#7cc0ff" stroke="none"/>
+    <!-- the q's tail, doubling as the magnifier handle -->
+    <line x1="37" y1="38" x2="52" y2="53" stroke="#4493f8" stroke-width="7"/>
+  </g>
+  <!-- wordmark -->
+  <text x="92" y="45" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#e6edf3">qasec</text>
+  <text x="93" y="63" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11" letter-spacing="0.2" fill="#9198a1">security tests from your terminal</text>
+</svg>
