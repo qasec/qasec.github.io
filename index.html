@@ -31,6 +31,8 @@
   th { color:var(--muted); font-weight:600; }
   td code { white-space:nowrap; }
   .note { color:var(--muted); font-size:.92rem; }
+  .soon { display:inline-block; margin-left:.4em; padding:0 .45em; border:1px solid var(--line); border-radius:999px;
+          color:var(--muted); font-size:.75rem; white-space:nowrap; vertical-align:middle; }
   .cols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:.5rem 0; }
   @media (max-width:560px){ .cols{ grid-template-columns:1fr; } }
   .cards { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
@@ -89,9 +91,14 @@
   </div>
 
   <h2>Install</h2>
-  <p>With a <a href="https://rustup.rs">Rust toolchain</a>:</p>
-  <pre><code>cargo install --git https://github.com/qasec/qasec</code></pre>
-  <p class="note">Prebuilt binaries and a one-line installer are on the way.</p>
+  <p>On macOS or Linux:</p>
+  <pre><code>curl -fsSL https://github.com/qasec/qasec/releases/latest/download/install.sh | sh</code></pre>
+  <p>On Windows (PowerShell):</p>
+  <pre><code>irm https://github.com/qasec/qasec/releases/latest/download/install.ps1 | iex</code></pre>
+  <p class="note">The installer downloads the build for your system, checks its SHA-256 and puts
+  <code>qasec</code> on your PATH, so it works in any new terminal. With a <a href="https://rustup.rs">Rust toolchain</a>:
+  <code>cargo install --git https://github.com/qasec/qasec</code>.
+  Builds for every system are on the <a href="https://github.com/qasec/qasec/releases">releases page</a>.</p>
 
   <h2>Attack, then patch</h2>
   <p>A typical run against an app on your own machine at <code>http://127.0.0.1:8000</code>:</p>
@@ -109,9 +116,10 @@ qasec authz http://127.0.0.1:8000 --user-a "Authorization: Bearer A" --owned /ap
     <tr><th>Command</th><th>What it does</th></tr>
     <tr><td><code>secrets [DIR]</code></td><td>Keys, tokens and passwords in the files, and <code>.env</code> files git doesn't ignore.</td></tr>
     <tr><td><code>code [DIR]</code></td><td>Code vulnerabilities: injection, unsafe settings, weak crypto.</td></tr>
+    <tr><td><code>config [DIR]</code><span class="soon">next release</span></td><td>Dockerfile, docker-compose, Kubernetes and GitHub Actions misconfigurations: root containers, privileged mode, the Docker socket, secrets in <code>ENV</code>, <code>pull_request_target</code>, script injection in <code>run:</code>, unpinned actions.</td></tr>
     <tr><td><code>deps [DIR]</code></td><td>Dependencies with known advisories, read from the lockfiles (asks OSV).</td></tr>
-    <tr><td><code>cves [DIR]</code></td><td>Widely exploited CVEs: is an affected version used?</td></tr>
-    <tr><td><code>all [DIR]</code></td><td>Runs the four checks above in one pass.</td></tr>
+    <tr><td><code>cves [DIR]</code></td><td>Widely exploited CVEs (Log4Shell, Spring4Shell, React2Shell, ...): is an affected version used?</td></tr>
+    <tr><td><code>all [DIR]</code></td><td>Runs every check above in one pass, each under its own heading.</td></tr>
   </table>
 
   <h2>On a running server</h2>
@@ -120,15 +128,26 @@ qasec authz http://127.0.0.1:8000 --user-a "Authorization: Bearer A" --owned /ap
     <tr><td><code>routes &lt;BASE&gt;</code></td><td>Finds a server's routes: API docs, sitemaps, links, scripts, common paths.</td></tr>
     <tr><td><code>endpoints &lt;BASE&gt;</code></td><td>Security headers, CORS, cookies and leaked errors.</td></tr>
     <tr><td><code>authn --protected &lt;URL&gt;</code></td><td>Signed-out access, forged tokens, JWT flaws, enumeration, lockout.</td></tr>
+    <tr><td><code>otp &lt;URL&gt;</code></td><td>One-time codes (OTP, 2FA): whether wrong codes can be tried without limit.</td></tr>
+    <tr><td><code>reset &lt;URL&gt;</code></td><td>Password reset: whether it reveals who has an account, or can be flooded.</td></tr>
     <tr><td><code>authz &lt;BASE&gt;</code></td><td>One user reading another's data (IDOR), admin pages, bypasses.</td></tr>
     <tr><td><code>rate &lt;URL&gt;</code></td><td>Sends a burst and reports whether the server limits it.</td></tr>
     <tr><td><code>sqli &lt;URL&gt;</code></td><td>SQL injection: quotes, conditions and time delays.</td></tr>
     <tr><td><code>inject &lt;URL&gt;</code></td><td>Command, template, path traversal, SSRF and other injection.</td></tr>
     <tr><td><code>files &lt;BASE&gt;</code></td><td>Files a server shouldn't serve: <code>.env</code>, <code>.git</code>, backups, debug pages.</td></tr>
+    <tr><td><code>host &lt;BASE&gt;</code><span class="soon">next release</span></td><td>Host header injection: poisoned links, redirects and password-reset emails, and path overrides.</td></tr>
+    <tr><td><code>tls &lt;BASE&gt;</code><span class="soon">next release</span></td><td>HTTPS: certificate trust, name and expiry, old TLS versions, the HTTP redirect and HSTS.</td></tr>
+    <tr><td><code>graphql &lt;BASE&gt;</code><span class="soon">next release</span></td><td>GraphQL: introspection, schema-leaking suggestions, batching and aliases, depth limits, GET queries.</td></tr>
   </table>
-  <p class="note"><code>qasec owasp</code> lists the OWASP API Top 10, each risk with the command
-  that tests for it and the defence that fixes it. <code>qasec help &lt;command&gt;</code> shows a
-  command's options in full.</p>
+  <p class="note">The release after v0.1.0 adds the commands marked <em>next release</em>, and an
+  XML external entity (XXE) probe to <code>inject</code>.</p>
+
+  <h2>Reference</h2>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>owasp</code></td><td>The OWASP API Security Top 10 (2023), each risk with the command that tests it.</td></tr>
+    <tr><td><code>help &lt;command&gt;</code></td><td>A command's options in full.</td></tr>
+  </table>
 
   <footer>
     <a href="https://github.com/qasec/qasec">Source on GitHub</a> ·
